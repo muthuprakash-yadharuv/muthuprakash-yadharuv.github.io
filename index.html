@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>muthuprakash_yadharuv@root: ~/portfolio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0605'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23ff2b2b' font-family='monospace'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Bebas+Neue&family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070705;
+    --bg-alt:#0c0b08;
+    --panel:#110f0b;
+    --panel-2:#161310;
+    --line:#2a2318;
+    --green:#ff2b2b;
+    --green-2:#ff5c33;
+    --green-dim:#5c1010;
+    --green-glow:rgba(255,43,43,.4);
+    --green-deep:#1a0505;
+    --text:#d8cfbd;
+    --text-dim:#8a8071;
+    --text-faint:#4d453a;
+    --danger:#ff5b3d;
+    --mono:'JetBrains Mono', monospace;
+    --display:'Bebas Neue', sans-serif;
+    --ui:'Oxanium', sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+  }
+
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% 0%, rgba(255,43,43,.06), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 30%, rgba(255,92,51,.05), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--mono);
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  ::selection{background:var(--green); color:#0a0a0a;}
+
+  a{color:inherit;}
+
+  /* ---------- CRT / scanline overlay ---------- */
+  .crt{
+    pointer-events:none;
+    position:fixed; inset:0; z-index:999;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.018) 0px,
+        rgba(255,255,255,0.018) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    mix-blend-mode:overlay;
+  }
+  .vignette{
+    pointer-events:none;
+    position:fixed; inset:0; z-index:998;
+    background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.55) 100%);
+  }
+  .grain{
+    pointer-events:none;
+    position:fixed; inset:0; z-index:997;
+    opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @keyframes flicker{
+    0%,100%{opacity:1;}
+    92%{opacity:1;}
+    93%{opacity:.86;}
+    94%{opacity:1;}
+    95%{opacity:.9;}
+    96%{opacity:1;}
+  }
+  body{animation:flicker 7s linear infinite;}
+
+  /* ---------- subtle grid texture ---------- */
+  .gridtex{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,43,43,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,43,43,.045) 1px, transparent 1px);
+    background-size:42px 42px;
+    -webkit-mask-image:radial-gradient(ellipse 60% 50% at 50% 0%, black, transparent 75%);
+    mask-image:radial-gradient(ellipse 60% 50% at 50% 0%, black, transparent 75%);
+  }
+
+  /* ---------- scroll reveal ---------- */
+  [data-reveal]{
+    opacity:0;
+    transform:translateY(26px);
+    transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
+  }
+  [data-reveal].in{opacity:1; transform:translateY(0);}
+  [data-reveal-stagger] > *{
+    opacity:0; transform:translateY(20px);
+    transition:opacity .55s ease, transform .55s ease;
+  }
+  [data-reveal-stagger].in > *{opacity:1; transform:translateY(0);}
+  [data-reveal-stagger].in > *:nth-child(1){transition-delay:.03s;}
+  [data-reveal-stagger].in > *:nth-child(2){transition-delay:.09s;}
+  [data-reveal-stagger].in > *:nth-child(3){transition-delay:.15s;}
+  [data-reveal-stagger].in > *:nth-child(4){transition-delay:.21s;}
+  [data-reveal-stagger].in > *:nth-child(5){transition-delay:.27s;}
+  [data-reveal-stagger].in > *:nth-child(6){transition-delay:.33s;}
+
+  /* ---------- HUD corner brackets + live readouts ---------- */
+  .hud{position:fixed; inset:0; z-index:996; pointer-events:none;}
+  .hud-corner{position:absolute; width:26px; height:26px; opacity:.55;}
+  .hud-corner.tl{top:10px; left:10px; border-top:2px solid var(--green); border-left:2px solid var(--green);}
+  .hud-corner.tr{top:10px; right:10px; border-top:2px solid var(--green); border-right:2px solid var(--green);}
+  .hud-corner.bl{bottom:10px; left:10px; border-bottom:2px solid var(--green); border-left:2px solid var(--green);}
+  .hud-corner.br{bottom:10px; right:10px; border-bottom:2px solid var(--green); border-right:2px solid var(--green);}
+  .hud-rec{
+    position:absolute; top:16px; right:44px;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.12em;
+    color:var(--green); display:flex; align-items:center; gap:6px;
+  }
+  .hud-rec i{width:6px; height:6px; border-radius:50%; background:#ff4d4d; box-shadow:0 0 8px #ff4d4d; animation:blink 1.1s steps(1) infinite;}
+  .hud-clock{
+    position:absolute; bottom:16px; left:44px;
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.06em;
+    color:var(--text-faint);
+  }
+  .hud-clock b{color:var(--green);}
+  @media (max-width:640px){ .hud{display:none;} }
+
+  /* ---------- System monitor widget ---------- */
+  .sysmon{
+    position:fixed; bottom:16px; right:16px; z-index:150;
+    width:160px;
+    background:rgba(10,6,5,.85);
+    backdrop-filter:blur(4px);
+    border:1px solid var(--line);
+    padding:10px 12px 12px;
+    font-family:var(--mono);
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.7);
+  }
+  .sysmon .title{font-size:9.5px; letter-spacing:.1em; color:var(--text-faint); text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between;}
+  .sysmon .title i{width:5px; height:5px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green-glow); display:inline-block; animation:blink 1.4s steps(1) infinite;}
+  .sysmon .row{display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:10px; color:var(--text-dim);}
+  .sysmon .row span:first-child{width:28px; color:var(--text-faint);}
+  .sysmon .bar{flex:1; height:5px; background:var(--line); position:relative; overflow:hidden;}
+  .sysmon .bar i{position:absolute; inset:0 auto 0 0; background:linear-gradient(90deg, var(--green-dim), var(--green)); width:0%; transition:width .6s ease;}
+  .sysmon .row .val{width:30px; text-align:right; color:var(--green-2);}
+  @media (max-width:900px){ .sysmon{display:none;} }
+
+  /* ---------- System ticker ---------- */
+  .ticker{
+    background:#040603; border-bottom:1px solid var(--line);
+    overflow:hidden; white-space:nowrap;
+    position:relative;
+  }
+  .ticker::before, .ticker::after{
+    content:""; position:absolute; top:0; bottom:0; width:36px; z-index:2;
+  }
+  .ticker::before{left:0; background:linear-gradient(90deg,#040603,transparent);}
+  .ticker::after{right:0; background:linear-gradient(270deg,#040603,transparent);}
+  .ticker-track{
+    display:inline-flex; gap:48px;
+    padding:7px 0;
+    animation:ticker 34s linear infinite;
+    font-family:var(--mono); font-size:11px; letter-spacing:.03em;
+    color:var(--green-dim);
+  }
+  .ticker-track span{color:var(--green); opacity:.75;}
+  @keyframes ticker{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* ---------- Boot sequence ---------- */
+  #boot{
+    position:fixed; inset:0; z-index:1000;
+    background:#050403;
+    color:var(--green);
+    font-family:var(--mono);
+    font-size:13px;
+    padding:28px;
+    white-space:pre-wrap;
+    overflow:hidden;
+    cursor:pointer;
+  }
+  #boot .line{opacity:0; animation:fadeIn .05s forwards;}
+  #boot .ok{color:#8fce6a;}
+  #boot .warn{color:var(--green-2);}
+  #boot .skip{
+    position:absolute; bottom:20px; right:24px;
+    font-family:var(--ui); font-size:11px; letter-spacing:.1em;
+    color:var(--text-faint); text-transform:uppercase;
+  }
+  #boot .grant{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(.9);
+    font-family:var(--display); font-size:clamp(28px,6vw,44px); letter-spacing:.08em;
+    color:var(--green); text-shadow:0 0 24px var(--green-glow);
+    border:2px solid var(--green); padding:10px 26px;
+    opacity:0; text-transform:uppercase;
+  }
+  #boot .grant.show{animation:grantPop .6s ease forwards;}
+  @keyframes grantPop{
+    0%{opacity:0; transform:translate(-50%,-50%) scale(.85);}
+    55%{opacity:1; transform:translate(-50%,-50%) scale(1.04);}
+    100%{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  }
+  @keyframes fadeIn{to{opacity:1;}}
+  #boot.hide{
+    animation:bootOut .5s ease forwards;
+  }
+  @keyframes bootOut{
+    to{opacity:0; visibility:hidden;}
+  }
+
+  /* ---------- Layout shell ---------- */
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- Top titlebar / nav ---------- */
+  header.tbar{
+    position:sticky; top:0; z-index:200;
+    background:rgba(7,7,5,.88);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .titlebar-top{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 24px;
+    max-width:980px; margin:0 auto;
+    border-bottom:1px solid var(--line);
+  }
+  .dots{display:flex; gap:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:#ff5f57;}
+  .dot.y{background:#febc2e;}
+  .dot.g{background:#28c840;}
+  .tbar-title{
+    flex:1; text-align:center;
+    font-size:11.5px; color:var(--text-dim);
+    letter-spacing:.04em;
+  }
+  nav.cmdnav{
+    display:flex; gap:2px; overflow-x:auto;
+    max-width:980px; margin:0 auto;
+    padding:0 16px;
+    scrollbar-width:none;
+  }
+  nav.cmdnav::-webkit-scrollbar{display:none;}
+  nav.cmdnav a{
+    font-family:var(--ui); font-weight:600;
+    font-size:12px; letter-spacing:.03em;
+    text-decoration:none; color:var(--text-dim);
+    padding:11px 14px; white-space:nowrap;
+    border-bottom:2px solid transparent;
+    transition:color .15s ease, border-color .15s ease;
+    position:relative;
+  }
+  nav.cmdnav a::before{content:"";}
+  nav.cmdnav a:hover, nav.cmdnav a.active{
+    color:var(--green);
+    border-bottom-color:var(--green);
+    text-shadow:0 0 10px var(--green-glow);
+  }
+  nav.cmdnav a:hover::before, nav.cmdnav a.active::before{
+    content:"> ";
+    color:var(--green-2);
+  }
+
+  /* ---------- Section prompt heading ---------- */
+  .prompt-head{
+    display:flex; align-items:baseline; gap:10px;
+    margin-bottom:28px;
+    padding-top:8px;
+    position:relative;
+  }
+  .prompt-head .idx{
+    font-family:var(--display); font-size:15px;
+    color:var(--green-dim); letter-spacing:.1em;
+    border:1px solid var(--line);
+    padding:2px 8px;
+    align-self:center;
+  }
+  .prompt-head::after{
+    content:"";
+    flex:1; height:1px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 10px);
+    align-self:center;
+    margin-left:10px;
+  }
+  .prompt-head .p1{color:var(--green-2); font-family:var(--mono); font-size:14px;}
+  .prompt-head .p2{color:#5ecf7a; font-family:var(--mono); font-size:14px;}
+  .prompt-head h2{
+    font-family:var(--display);
+    font-size:34px;
+    letter-spacing:.03em;
+    color:var(--text);
+    text-transform:uppercase;
+  }
+  .prompt-head .cmd{color:var(--green); font-family:var(--mono); font-size:15px;}
+  .prompt-head .cursor-blink{
+    display:inline-block; width:8px; height:16px;
+    background:var(--green); margin-left:4px;
+    animation:blink 1s steps(1) infinite;
+    vertical-align:-2px;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  section{padding:64px 0;border-bottom:1px dashed var(--line);}
+  section:last-of-type{border-bottom:none;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:88vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:60px 0 70px;
+    border-bottom:1px dashed var(--line);
+    position:relative;
+    isolation:isolate;
+  }
+  #matrixRain{
+    position:absolute; inset:-40px -24px auto -24px;
+    height:calc(100% + 40px);
+    width:calc(100% + 48px);
+    z-index:-1;
+    opacity:.5;
+    -webkit-mask-image:linear-gradient(to bottom, black 0%, black 55%, transparent 96%);
+    mask-image:linear-gradient(to bottom, black 0%, black 55%, transparent 96%);
+  }
+  .hero .eyebrow{
+    font-family:var(--ui); font-size:12px; letter-spacing:.25em;
+    color:var(--green-dim); text-transform:uppercase;
+    margin-bottom:18px;
+  }
+  .hero .eyebrow::before{content:"[ ";color:var(--text-faint);}
+  .hero .eyebrow::after{content:" ]";color:var(--text-faint);}
+  .hero h1{
+    font-family:var(--display);
+    font-size:clamp(56px, 12vw, 128px);
+    line-height:.92;
+    letter-spacing:.01em;
+    color:var(--green);
+    text-shadow:0 0 22px var(--green-glow), 0 0 3px rgba(255,43,43,.7);
+    text-transform:uppercase;
+    position:relative;
+    width:fit-content;
+    animation:glitchIn 1.1s ease-out .05s both;
+  }
+  .hero h1 span{
+    display:block;
+    color:var(--text);
+    text-shadow:none;
+    -webkit-text-stroke:1px var(--green-dim);
+  }
+  .hero h1::before, .hero h1::after{
+    content:attr(data-text);
+    position:absolute; left:0; top:0;
+    width:100%; height:52%;
+    overflow:hidden;
+    background:var(--bg);
+    opacity:0;
+  }
+  .hero h1::before{color:#ff2e63; transform:translate(0,0);}
+  .hero h1::after{color:#00e0ff; transform:translate(0,0);}
+  @keyframes glitchIn{
+    0%{ clip-path:inset(0 0 100% 0); opacity:0; }
+    8%{ opacity:1; transform:translate(-6px,0); }
+    9%{ transform:translate(4px,0); }
+    10%{ transform:translate(0,0); clip-path:inset(0 0 40% 0);}
+    18%{ clip-path:inset(0 0 0 0); }
+    100%{ clip-path:inset(0 0 0 0); opacity:1; transform:translate(0,0); }
+  }
+  .hero .roles{
+    margin-top:22px;
+    font-family:var(--mono); font-size:16px;
+    color:var(--text-dim);
+    min-height:24px;
+  }
+  .hero .roles .rp{color:#5ecf7a;}
+  .hero .roles #roleType{color:var(--green-2);}
+  .hero .roles .cur{
+    display:inline-block; width:8px; height:16px; background:var(--green-2);
+    vertical-align:-2px; margin-left:2px;
+    animation:blink 1s steps(1) infinite;
+  }
+  .hero .desc{
+    max-width:560px; margin-top:26px;
+    color:var(--text-dim); font-size:14.5px; line-height:1.75;
+  }
+  .hero .meta{
+    margin-top:30px; display:flex; gap:22px; flex-wrap:wrap;
+    font-family:var(--ui); font-size:12.5px; color:var(--text-faint);
+  }
+  .hero .meta span::before{content:"● "; color:#5ecf7a; font-size:9px;}
+  .hero .cta{
+    margin-top:38px; display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--ui); font-weight:700; font-size:12.5px;
+    letter-spacing:.06em; text-transform:uppercase;
+    text-decoration:none;
+    padding:13px 22px;
+    border:1px solid var(--green-dim);
+    color:var(--green);
+    background:transparent;
+    transition:all .18s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn:hover{
+    background:var(--green);
+    color:#0a0a0a;
+    box-shadow:0 0 22px var(--green-glow);
+    border-color:var(--green);
+  }
+  .btn.ghost{border-color:var(--line); color:var(--text-dim);}
+  .btn.ghost:hover{background:var(--panel-2); color:var(--green); box-shadow:none; border-color:var(--green-dim);}
+
+  .scrollcue{
+    position:absolute; bottom:14px; left:24px;
+    font-family:var(--mono); font-size:11px; color:var(--text-faint);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.3;}50%{opacity:.9;}}
+
+  /* ---------- whoami ---------- */
+  .whoami-box{
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:26px 28px;
+    font-size:14px;
+    color:var(--text-dim);
+    max-width:760px;
+    border-left:3px solid var(--green-dim);
+  }
+  .whoami-box p{margin-bottom:12px;}
+  .whoami-box p:last-child{margin-bottom:0;}
+  .whoami-box .hl{color:var(--green); font-weight:600;}
+  .stat-row{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:14px; margin-top:26px; max-width:760px;
+  }
+  .stat{
+    border:1px solid var(--line); padding:16px;
+    background:var(--panel);
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .stat:hover{
+    transform:translateY(-3px);
+    border-color:var(--green-dim);
+    box-shadow:0 10px 24px -12px rgba(0,0,0,.6), 0 0 18px -8px var(--green-glow);
+  }
+  .stat .n{font-family:var(--display); font-size:32px; color:var(--green); letter-spacing:.02em;}
+  .stat .l{font-family:var(--ui); font-size:10.5px; color:var(--text-faint); letter-spacing:.08em; text-transform:uppercase; margin-top:4px;}
+
+  /* ---------- experience ---------- */
+  .log{position:relative; max-width:800px;}
+  .log::before{
+    content:""; position:absolute; left:9px; top:6px; bottom:6px;
+    width:1px; background:linear-gradient(var(--green-dim), transparent);
+  }
+  .log-entry{position:relative; padding-left:34px; margin-bottom:42px;}
+  .log-entry:last-child{margin-bottom:0;}
+  .log-entry::before{
+    content:""; position:absolute; left:4px; top:6px;
+    width:11px; height:11px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--green);
+    box-shadow:0 0 10px var(--green-glow);
+  }
+  .log-entry .ts{
+    font-family:var(--mono); font-size:11.5px; color:var(--green-dim);
+    letter-spacing:.03em;
+  }
+  .log-entry h3{
+    font-family:var(--ui); font-weight:700; font-size:18px;
+    color:var(--text); margin:6px 0 2px;
+  }
+  .log-entry .org{
+    font-family:var(--ui); font-size:12.5px; color:var(--green-2);
+    margin-bottom:14px; display:block;
+  }
+  .log-entry ul{list-style:none; padding:0;}
+  .log-entry li{
+    font-size:13.5px; color:var(--text-dim);
+    padding-left:18px; position:relative; margin-bottom:8px;
+  }
+  .log-entry li::before{
+    content:">"; position:absolute; left:0; color:var(--green-dim);
+  }
+
+  /* ---------- skills as ls -la ---------- */
+  .lsheader{
+    font-size:12px; color:var(--text-faint); margin-bottom:14px;
+    border-bottom:1px solid var(--line); padding-bottom:10px;
+  }
+  .lsdir{margin-bottom:6px;}
+  .lsdir .row{
+    display:grid;
+    grid-template-columns:96px 90px 1fr;
+    gap:12px;
+    align-items:start;
+    padding:10px 4px;
+    border-bottom:1px solid var(--line);
+    font-size:12.5px;
+  }
+  .lsdir .row:hover{background:var(--panel);}
+  .lsdir .perm{color:var(--text-faint); font-size:11.5px;}
+  .lsdir .dname{color:var(--green); font-weight:600;}
+  .lsdir .dname::before{content:"drwxr-xr-x ";display:none;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    font-family:var(--mono); font-size:12px;
+    padding:5px 10px;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    background:var(--panel);
+    transition:border-color .15s, color .15s;
+  }
+  .chip{transition:border-color .18s ease, color .18s ease, background .18s ease, box-shadow .18s ease;}
+  .chip:hover{border-color:var(--green); color:var(--green); background:rgba(255,43,43,.06); box-shadow:0 0 12px -4px var(--green-glow);}
+
+  /* ---------- projects ---------- */
+  .proj-grid{display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+  .proj-card{
+    border:1px solid var(--line);
+    background:var(--panel);
+    display:flex; flex-direction:column;
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .proj-card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--green), transparent);
+    transform:translateX(-100%);
+    transition:transform .5s ease;
+  }
+  .proj-card:hover{
+    transform:translateY(-5px);
+    border-color:var(--green-dim);
+    box-shadow:0 14px 34px -14px rgba(0,0,0,.6), 0 0 24px -8px var(--green-glow);
+  }
+  .proj-card:hover::before{transform:translateX(0);}
+  .proj-card .ptop{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 14px; border-bottom:1px solid var(--line);
+    font-size:11px; color:var(--text-faint);
+    font-family:var(--mono);
+  }
+  .proj-card .ptop .pid{color:var(--green-dim);}
+  .proj-card .pbody{padding:18px 16px 20px;}
+  .proj-card h3{
+    font-family:var(--ui); font-weight:700; font-size:17px; color:var(--green);
+    margin-bottom:4px;
+  }
+  .proj-card .tag{
+    display:inline-block; font-family:var(--ui); font-size:10px;
+    letter-spacing:.06em; text-transform:uppercase;
+    color:#5ecf7a; margin-bottom:12px;
+  }
+  .proj-card ul{list-style:none; padding:0;}
+  .proj-card li{
+    font-size:13px; color:var(--text-dim);
+    padding-left:16px; position:relative; margin-bottom:7px;
+  }
+  .proj-card li::before{content:"$"; position:absolute; left:0; color:var(--green-dim);}
+
+  /* ---------- certs / status ---------- */
+  .cert-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px;}
+  .cert{
+    border:1px solid var(--line); background:var(--panel);
+    padding:16px; display:flex; justify-content:space-between; align-items:center;
+    gap:10px;
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .cert:hover{
+    transform:translateY(-3px);
+    border-color:var(--green-dim);
+    box-shadow:0 10px 24px -12px rgba(0,0,0,.6), 0 0 18px -8px var(--green-glow);
+  }
+  .cert .cn{font-size:13.5px; color:var(--text);}
+  .cert .co{font-family:var(--ui); font-size:10.5px; color:var(--green-dim); letter-spacing:.05em; text-transform:uppercase; margin-top:4px; display:block;}
+  .cert .status{font-size:11px; color:#5ecf7a; font-family:var(--mono);}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:36px;}
+  @media (max-width:640px){.two-col{grid-template-columns:1fr;}}
+  .subhead{font-family:var(--ui); font-size:12px; letter-spacing:.1em; color:var(--text-faint); text-transform:uppercase; margin-bottom:14px;}
+  .lang-row{display:flex; justify-content:space-between; font-size:13px; color:var(--text-dim); padding:9px 0; border-bottom:1px solid var(--line);}
+  .lang-row .bar{flex:1; margin:0 14px; height:6px; background:var(--line); position:relative; align-self:center;}
+  .lang-row .bar i{position:absolute; inset:0; background:var(--green-dim); width:var(--w);}
+  .ach{border-left:2px solid var(--green-dim); padding:4px 0 4px 14px; font-size:13px; color:var(--text-dim); margin-bottom:14px;}
+  .ach b{color:var(--green); display:block; font-family:var(--ui); font-size:12.5px; margin-bottom:3px;}
+
+  /* ---------- contact / footer ---------- */
+  footer{padding:70px 0 40px;}
+  .contact-box{
+    border:1px solid var(--green-dim);
+    padding:36px 32px;
+    background:linear-gradient(180deg, rgba(255,43,43,.05), transparent);
+    text-align:center;
+    max-width:700px; margin:0 auto;
+  }
+  .contact-box .p1{color:var(--green-2); font-size:13px;}
+  .contact-box h2{
+    font-family:var(--display); font-size:38px; color:var(--green);
+    letter-spacing:.02em; margin:10px 0 6px; text-transform:uppercase;
+  }
+  .contact-box p.sub{color:var(--text-dim); font-size:13.5px; margin-bottom:26px;}
+  .contact-links{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .foot-meta{
+    text-align:center; margin-top:36px; font-size:11px; color:var(--text-faint);
+    font-family:var(--mono);
+  }
+
+  @media (max-width:640px){
+    .hero{min-height:auto; padding:44px 0 50px;}
+    .lsdir .row{grid-template-columns:70px 1fr;}
+    .lsdir .perm{display:none;}
+    section{padding:48px 0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="crt"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div class="gridtex"></div>
+
+<div class="hud">
+  <div class="hud-corner tl"></div>
+  <div class="hud-corner tr"></div>
+  <div class="hud-corner bl"></div>
+  <div class="hud-corner br"></div>
+  <div class="hud-rec"><i></i>LIVE</div>
+  <div class="hud-clock">UPTIME <b id="uptime">00:00:00</b></div>
+</div>
+
+<div class="sysmon" aria-hidden="true">
+  <div class="title"><span><i></i> SYS_MONITOR</span><span>root</span></div>
+  <div class="row"><span>CPU</span><div class="bar"><i id="cpuBar"></i></div><span class="val" id="cpuVal">0%</span></div>
+  <div class="row"><span>MEM</span><div class="bar"><i id="memBar"></i></div><span class="val" id="memVal">0%</span></div>
+  <div class="row"><span>NET</span><div class="bar"><i id="netBar"></i></div><span class="val" id="netVal">0%</span></div>
+</div>
+
+<div id="boot">
+<div id="bootLines"></div>
+<div class="grant" id="grantStamp">Access Granted</div>
+<div class="skip">click / press any key to skip</div>
+</div>
+
+<header class="tbar">
+  <div class="titlebar-top">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <div class="tbar-title">muthuprakash_yadharuv@root: ~/portfolio — 80x24</div>
+    <div style="width:52px"></div>
+  </div>
+  <nav class="cmdnav" id="siteNav">
+    <a href="#whoami" data-sec="whoami">whoami</a>
+    <a href="#experience" data-sec="experience">experience</a>
+    <a href="#skills" data-sec="skills">skills</a>
+    <a href="#projects" data-sec="projects">projects</a>
+    <a href="#certs" data-sec="certs">certs</a>
+    <a href="#status" data-sec="status">status</a>
+    <a href="#contact" data-sec="contact">contact</a>
+  </nav>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>root@muthuprakash_yadharuv:~$</span> nmap -sV target.local — 3/3 ports open
+    <span>root@muthuprakash_yadharuv:~$</span> gpg --verify resume.sig — signature valid
+    <span>root@muthuprakash_yadharuv:~$</span> ping github.com/muthuprakash-yadharuv — 200 OK
+    <span>root@muthuprakash_yadharuv:~$</span> tail -f access.log — status: HIRE_READY
+    <span>root@muthuprakash_yadharuv:~$</span> decrypting career_goals.enc — AES-256 OK
+    <span>root@muthuprakash_yadharuv:~$</span> whoami — muthu.prakash [ software / network / security ]
+    <span>root@muthuprakash_yadharuv:~$</span> nmap -sV target.local — 3/3 ports open
+    <span>root@muthuprakash_yadharuv:~$</span> gpg --verify resume.sig — signature valid
+    <span>root@muthuprakash_yadharuv:~$</span> ping github.com/muthuprakash-yadharuv — 200 OK
+    <span>root@muthuprakash_yadharuv:~$</span> tail -f access.log — status: HIRE_READY
+    <span>root@muthuprakash_yadharuv:~$</span> decrypting career_goals.enc — AES-256 OK
+    <span>root@muthuprakash_yadharuv:~$</span> whoami — muthu.prakash [ software / network / security ]
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section class="hero" id="top">
+    <canvas id="matrixRain"></canvas>
+    <div class="eyebrow">Immediate Joiner · Palladam, Tirupur</div>
+    <h1 id="heroName" data-text="MUTHU PRAKASH">MUTHU<span>PRAKASH</span></h1>
+    <div class="roles">
+      <span class="rp">$</span> whoami --role=<span id="roleType"></span><span class="cur"></span>
+    </div>
+    <p class="desc">
+      Recent B.E. Computer Science graduate who moved from full-stack builds into networking and
+      offensive security. Comfortable writing the app, wiring the network it runs on, and then trying
+      to break into both. Currently looking for an entry-level role in software development,
+      IT support, or cybersecurity.
+    </p>
+    <div class="meta">
+      <span>Anna University · CSE · 2026</span>
+      <span>Tamil / English / German</span>
+      <span>Available immediately</span>
+    </div>
+    <div class="cta">
+      <a class="btn" href="mailto:muthuprakashyadharuv@gmail.com">./contact.sh --email</a>
+      <a class="btn ghost" href="https://github.com/muthuprakash-yadharuv" target="_blank" rel="noopener">git clone github.com/muthuprakash-yadharuv</a>
+      <a class="btn ghost" href="https://linkedin.com/in/muthuprakash-yadharuv" target="_blank" rel="noopener">open linkedin://</a>
+    </div>
+    <div class="scrollcue">[ scroll ↓ to continue session ]</div>
+  </section>
+
+  <section id="whoami" data-reveal>
+    <div class="prompt-head">
+      <span class="idx">01</span>
+      <span class="p1">muthuprakash_yadharuv@root</span><span class="p2">:~$</span>
+      <span class="cmd">whoami</span>
+      <span class="cursor-blink"></span>
+    </div>
+    <div class="whoami-box">
+      <p>Recent <span class="hl">Bachelor of Engineering (Computer Science)</span> graduate with hands-on
+      internship experience across full-stack development and IT operations.</p>
+      <p>Proficient in <span class="hl">Java, Python, SQL, HTML, CSS, JavaScript</span>, REST APIs and
+      database management, with a working grasp of networking, cloud fundamentals, and cybersecurity
+      concepts learned through labs and independent projects.</p>
+      <p>Interested in software engineering, IT support, and security work — currently seeking an
+      entry-level opening as a <span class="hl">Software / Java / Python / Full Stack Developer, QA
+      Engineer, or Technical / IT Support Engineer.</span></p>
+    </div>
+    <div class="stat-row" data-reveal-stagger>
+      <div class="stat"><div class="n">2</div><div class="l">Internships</div></div>
+      <div class="stat"><div class="n">3</div><div class="l">Shipped Projects</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">Certifications</div></div>
+      <div class="stat"><div class="n">3</div><div class="l">Languages Spoken</div></div>
+    </div>
+  </section>
+
+  <section id="experience" data-reveal>
+    <div class="prompt-head">
+      <span class="idx">02</span>
+      <span class="p1">muthuprakash_yadharuv@root</span><span class="p2">:~$</span>
+      <span class="cmd">cat experience.log</span>
+      <span class="cursor-blink"></span>
+    </div>
+    <div class="log">
+      <div class="log-entry">
+        <span class="ts">[2025-10 → 2026-01] · 3 months</span>
+        <h3>IT Operations Intern</h3>
+        <span class="org">Virtual Tech Gurus — Tidel Park, Coimbatore</span>
+        <ul>
+          <li>Built automation scripts for server monitoring and network configuration management.</li>
+          <li>Practiced LAN configuration, IP addressing, and connectivity troubleshooting with diagnostic tools.</li>
+          <li>Worked on server administration, backup automation, and storage management; documented SOPs for system maintenance.</li>
+          <li>Picked up cloud computing fundamentals and contributed to infrastructure monitoring and performance tracking.</li>
+          <li>Helped diagnose and resolve system/network issues alongside senior engineers.</li>
+          <li>Completed the program certified in IT operations and support fundamentals.</li>
+        </ul>
+      </div>
+      <div class="log-entry">
+        <span class="ts">[2023-08] · Tirupur</span>
+        <h3>Full Stack Developer Intern</h3>
+        <span class="org">Coders Spot</span>
+        <ul>
+          <li>Built responsive web applications across the stack, following project specs and coding standards.</li>
+          <li>Worked with product managers and engineers on UI components and server-side architecture.</li>
+          <li>Debugged and tested across the stack for quality, performance, and reliability before deployment.</li>
+          <li>Integrated RESTful APIs and managed database connectivity for clean, maintainable backend logic.</li>
+          <li>Took part in code reviews, catching issues early and reducing debugging time downstream.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" data-reveal>
+    <div class="prompt-head">
+      <span class="idx">03</span>
+      <span class="p1">muthuprakash_yadharuv@root</span><span class="p2">:~$</span>
+      <span class="cmd">ls -la skills/</span>
+      <span class="cursor-blink"></span>
+    </div>
+    <div class="lsheader">total 6 directories · sorted by category</div>
+
+    <div class="lsdir">
+      <div class="row">
+        <span class="perm">drwxr-xr-x</span>
+        <span class="dname">languages/</span>
+        <div class="chips">
+          <span class="chip">Java</span><span class="chip">Python</span><span class="chip">JavaScript</span>
+          <span class="chip">Bash</span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">SQL</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="perm">drwxr-xr-x</span>
+        <span class="dname">frameworks/</span>
+        <div class="chips">
+          <span class="chip">React.js</span><span class="chip">Spring Boot</span><span class="chip">Flutter</span>
+          <span class="chip">REST API Dev</span><span class="chip">JWT</span><span class="chip">Android Dev</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="perm">drwxr-xr-x</span>
+        <span class="dname">security/</span>
+        <div class="chips">
+          <span class="chip">VAPT</span><span class="chip">Reverse Engineering</span><span class="chip">Burp Suite</span>
+          <span class="chip">Metasploit</span><span class="chip">Nmap</span><span class="chip">Wireshark</span>
+          <span class="chip">John the Ripper</span><span class="chip">Hydra</span><span class="chip">APKTool</span><span class="chip">JADX</span>
+          <span class="chip">Incident Response</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="perm">drwxr-xr-x</span>
+        <span class="dname">networking/</span>
+        <div class="chips">
+          <span class="chip">TCP/IP</span><span class="chip">DNS</span><span class="chip">DHCP</span>
+          <span class="chip">HTTP/HTTPS</span><span class="chip">VPNs</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="perm">drwxr-xr-x</span>
+        <span class="dname">systems/</span>
+        <div class="chips">
+          <span class="chip">Linux</span><span class="chip">Windows</span><span class="chip">Cloud Basics</span>
+          <span class="chip">Grafana</span><span class="chip">Git</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="perm">drwxr-xr-x</span>
+        <span class="dname">tooling/</span>
+        <div class="chips">
+          <span class="chip">Database Mgmt</span><span class="chip">ZArchiver</span>
+          <span class="chip">IT Infra Support</span><span class="chip">Problem Solving</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" data-reveal>
+    <div class="prompt-head">
+      <span class="idx">04</span>
+      <span class="p1">muthuprakash_yadharuv@root</span><span class="p2">:~$</span>
+      <span class="cmd">./run projects --verbose</span>
+      <span class="cursor-blink"></span>
+    </div>
+    <div class="proj-grid" data-reveal-stagger>
+      <div class="proj-card">
+        <div class="ptop"><span>alize_browser.exe</span><span class="pid">PID 0714</span></div>
+        <div class="pbody">
+          <h3>ALIZE Secure Browser</h3>
+          <span class="tag">● Team Lead</span>
+          <ul>
+            <li>Cross-platform secure browser for Android and Windows, built with Flutter.</li>
+            <li>URL threat detection and malware download scanning.</li>
+            <li>AES-256 encrypted password vault.</li>
+            <li>HTTPS enforcement and secure-browsing defaults.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="ptop"><span>ocular_mouse.py</span><span class="pid">PID 0451</span></div>
+        <div class="pbody">
+          <h3>Ocular Mouse Controller</h3>
+          <span class="tag">● Accessibility</span>
+          <ul>
+            <li>Python application that drives mouse control using eye movement tracking.</li>
+            <li>Built to improve computer accessibility for differently-abled users.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="ptop"><span>news_now.app</span><span class="pid">PID 0288</span></div>
+        <div class="pbody">
+          <h3>News Now</h3>
+          <span class="tag">● REST API</span>
+          <ul>
+            <li>News application built on NewsAPI.</li>
+            <li>Live headlines across multiple categories via REST API calls.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="certs" data-reveal>
+    <div class="prompt-head">
+      <span class="idx">05</span>
+      <span class="p1">muthuprakash_yadharuv@root</span><span class="p2">:~$</span>
+      <span class="cmd">cat certifications.txt</span>
+      <span class="cursor-blink"></span>
+    </div>
+    <div class="cert-grid" data-reveal-stagger>
+      <div class="cert"><div><div class="cn">Networking Basics</div><span class="co">Cisco</span></div><span class="status">VERIFIED</span></div>
+      <div class="cert"><div><div class="cn">Foundation of Pentesting &amp; Hacking Android Apps</div><span class="co">Udemy</span></div><span class="status">VERIFIED</span></div>
+      <div class="cert"><div><div class="cn">Cloud Infrastructure</div><span class="co">Oracle</span></div><span class="status">VERIFIED</span></div>
+      <div class="cert"><div><div class="cn">Cloud Envision</div><span class="co">IBM</span></div><span class="status">VERIFIED</span></div>
+    </div>
+  </section>
+
+  <section id="status" data-reveal>
+    <div class="prompt-head">
+      <span class="idx">06</span>
+      <span class="p1">muthuprakash_yadharuv@root</span><span class="p2">:~$</span>
+      <span class="cmd">system --status</span>
+      <span class="cursor-blink"></span>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="subhead">// education</div>
+        <div class="ach"><b>Anna University</b>B.E., Computer Science &amp; Engineering — 04/2026</div>
+        <div class="ach"><b>Govt. Higher Secondary School, Kethanur</b>HSC &amp; SSLC — 06/2022</div>
+        <div class="subhead" style="margin-top:24px">// achievement</div>
+        <div class="ach"><b>Project Lead — ALIZE Secure Browser</b>Led development and deployment of a secure cross-platform browser integrating encryption and real-time threat detection.</div>
+      </div>
+      <div>
+        <div class="subhead">// languages.spoken</div>
+        <div class="lang-row"><span>Tamil</span><span class="bar"><i style="--w:100%"></i></span><span>native</span></div>
+        <div class="lang-row"><span>English</span><span class="bar"><i style="--w:85%"></i></span><span>fluent</span></div>
+        <div class="lang-row"><span>German</span><span class="bar"><i style="--w:35%"></i></span><span>learning</span></div>
+        <div class="subhead" style="margin-top:24px">// hands-on labs</div>
+        <div class="ach"><b>Practical Security Work</b>Penetration testing, reverse engineering, and cloud security labs.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact" data-reveal>
+    <div class="prompt-head" style="justify-content:center">
+      <span class="p1">muthuprakash_yadharuv@root</span><span class="p2">:~$</span>
+      <span class="cmd">contact --init</span>
+      <span class="cursor-blink"></span>
+    </div>
+    <div class="contact-box">
+      <div class="p1">// connection request</div>
+      <h2>Let's Build Something</h2>
+      <p class="sub">Open to entry-level Software, Full Stack, IT Support, and Cybersecurity roles — immediate joiner.</p>
+      <div class="contact-links">
+        <a class="btn" href="mailto:muthuprakashyadharuv@gmail.com">✉ Email</a>
+        <a class="btn ghost" href="tel:+919600702198">☎ +91 9600702198</a>
+        <a class="btn ghost" href="https://github.com/muthuprakash-yadharuv" target="_blank" rel="noopener">⌥ GitHub</a>
+        <a class="btn ghost" href="https://linkedin.com/in/muthuprakash-yadharuv" target="_blank" rel="noopener">in LinkedIn</a>
+      </div>
+    </div>
+    <div class="foot-meta">Palladam, Tirupur - 641671 · session terminated with exit code 0 · © 2026 Muthu Prakash</div>
+  </footer>
+
+</main>
+
+<script>
+  // ---------- Boot sequence ----------
+  const bootLines = [
+    ["init kernel::careerOS v2.6...", ""],
+    ["mounting /dev/skills ................ ", "OK"],
+    ["mounting /dev/experience ............ ", "OK"],
+    ["loading modules: java.ko python.ko react.ko spring.ko flutter.ko", "OK"],
+    ["loading modules: nmap.ko wireshark.ko metasploit.ko burpsuite.ko", "OK"],
+    ["starting network stack (TCP/IP, DNS, DHCP, VPN) ...", "OK"],
+    ["decrypting credentials.enc [AES-256] ................", "OK"],
+    ["scanning host 127.0.0.1 — 3 open ports ..............", "OK"],
+    ["checking integrity of certifications.txt ...", "OK"],
+    ["spawning process: portfolio.exe --user=muthu.prakash", "OK"],
+    ["", ""],
+    ["welcome back, muthu.", ""],
+  ];
+
+  const bootEl = document.getElementById('bootLines');
+  const bootWrap = document.getElementById('boot');
+  const grantStamp = document.getElementById('grantStamp');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function finishBoot(){
+    if(bootWrap.classList.contains('hide')) return;
+    bootWrap.classList.add('hide');
+    setTimeout(()=> bootWrap.style.display = 'none', 550);
+  }
+
+  if(reduceMotion){
+    finishBoot();
+  } else {
+    let delay = 0;
+    bootLines.forEach((pair, i) => {
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.style.animationDelay = delay + 'ms';
+      const [txt, status] = pair;
+      div.innerHTML = txt + (status ? `<span class="${status==='OK'?'ok':'warn'}">[ ${status} ]</span>` : '');
+      bootEl.appendChild(div);
+      delay += txt.length > 0 ? 140 : 60;
+    });
+    setTimeout(() => grantStamp.classList.add('show'), delay + 150);
+    setTimeout(finishBoot, delay + 950);
+    bootWrap.addEventListener('click', finishBoot);
+    window.addEventListener('keydown', finishBoot, {once:true});
+  }
+
+  // ---------- Scroll reveal ----------
+  (function(){
+    const targets = document.querySelectorAll('[data-reveal], [data-reveal-stagger]');
+    if(reduceMotion){
+      targets.forEach(t => t.classList.add('in'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(t => io.observe(t));
+  })();
+
+  // ---------- Uptime clock ----------
+  (function(){
+    const el = document.getElementById('uptime');
+    if(!el) return;
+    const start = Date.now();
+    setInterval(() => {
+      const s = Math.floor((Date.now() - start) / 1000);
+      const hh = String(Math.floor(s/3600)).padStart(2,'0');
+      const mm = String(Math.floor((s%3600)/60)).padStart(2,'0');
+      const ss = String(s%60).padStart(2,'0');
+      el.textContent = `${hh}:${mm}:${ss}`;
+    }, 1000);
+  })();
+
+  // ---------- Fake system monitor ----------
+  (function(){
+    const cpuBar=document.getElementById('cpuBar'), cpuVal=document.getElementById('cpuVal');
+    const memBar=document.getElementById('memBar'), memVal=document.getElementById('memVal');
+    const netBar=document.getElementById('netBar'), netVal=document.getElementById('netVal');
+    if(!cpuBar) return;
+    function tick(){
+      const c = Math.round(18 + Math.random()*35);
+      const m = Math.round(40 + Math.random()*20);
+      const n = Math.round(5 + Math.random()*60);
+      cpuBar.style.width=c+'%'; cpuVal.textContent=c+'%';
+      memBar.style.width=m+'%'; memVal.textContent=m+'%';
+      netBar.style.width=n+'%'; netVal.textContent=n+'%';
+    }
+    tick();
+    setInterval(tick, 2200);
+  })();
+
+  // ---------- Matrix rain (hero signature) ----------
+  (function(){
+    const canvas = document.getElementById('matrixRain');
+    if(!canvas || reduceMotion) return;
+    const ctx = canvas.getContext('2d');
+    const hero = document.getElementById('top');
+    let cols, drops, w, h;
+    const glyphs = "01アイウエオカキクケコサシスセソ<>/\\{}[]#$%&MUTHU";
+
+    function resize(){
+      w = canvas.width = hero.offsetWidth;
+      h = canvas.height = hero.offsetHeight;
+      cols = Math.floor(w / 16);
+      drops = Array.from({length: cols}, () => Math.random() * -h / 16);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function draw(){
+      ctx.fillStyle = 'rgba(3,10,7,0.14)';
+      ctx.fillRect(0,0,w,h);
+      ctx.font = '14px monospace';
+      for(let i=0;i<cols;i++){
+        const text = glyphs[Math.floor(Math.random()*glyphs.length)];
+        const x = i*16;
+        const y = drops[i]*16;
+        const grad = ctx.createLinearGradient(0,y-40,0,y);
+        grad.addColorStop(0,'rgba(255,43,43,0)');
+        grad.addColorStop(1,'rgba(255,43,43,0.85)');
+        ctx.fillStyle = grad;
+        ctx.fillText(text, x, y);
+        if(y > h && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
+  // ---------- Role rotator ----------
+  const roles = ["Software Developer", "Network Engineer", "Entry-Level Cybersecurity Analyst", "IT Support Engineer", "Full Stack Developer", "Java Developer", "Python Developer", "Networking", "Immediate Joiner"];
+  const roleEl = document.getElementById('roleType');
+  let ri = 0, ci = 0, deleting = false;
+
+  function typeRole(){
+    if(!roleEl) return;
+    const word = roles[ri];
+    if(!deleting){
+      ci++;
+      roleEl.textContent = word.slice(0, ci);
+      if(ci === word.length){
+        deleting = true;
+        setTimeout(typeRole, 1800);
+        return;
+      }
+    } else {
+      ci--;
+      roleEl.textContent = word.slice(0, ci);
+      if(ci === 0){
+        deleting = false;
+        ri = (ri + 1) % roles.length;
+      }
+    }
+    setTimeout(typeRole, deleting ? 55 : 110);
+  }
+  typeRole();
+
+  // ---------- Active nav highlight ----------
+  const navLinks = Array.from(document.querySelectorAll('#siteNav a'));
+  const sections = navLinks.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const link = navLinks.find(a => a.dataset.sec === entry.target.id);
+      if(!link) return;
+      if(entry.isIntersecting){
+        navLinks.forEach(a => a.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+
+  sections.forEach(sec => obs.observe(sec));
+</script>
+
+</body>
+</html>
