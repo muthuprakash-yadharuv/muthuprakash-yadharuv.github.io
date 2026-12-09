@@ -1,2 +1,2 @@
 # muthuprakash-yadharuv.github.io
-Professional portfolio of Muthu Prakash — Software Development, IT Support, Networking &amp; Cybersecurity.
+Professional portfolio of Muthu Prakash — Aspiring cyber security analyst, Networking &amp; Cybersecurity.
